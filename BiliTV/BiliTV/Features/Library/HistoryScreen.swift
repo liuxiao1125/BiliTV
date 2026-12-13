@@ -155,16 +155,16 @@ struct HistoryScreen: View {
             .focused($focus, equals: .entry(entry.id))
             .tracksFocus(.entry(entry.id), in: tracker)
             .onFocusReport { if $0 { landings.record(entry.id) } }
-        let remove = MenuAction(id: "removeHistory", title: "从历史中移除", systemImage: "trash", isDestructive: true) {
+        let removeAction = MenuAction(id: "removeHistory", title: "从历史中移除", systemImage: "trash", isDestructive: true) {
             remove(entry)
         }
         if let card = entry.card {
-            lockup.videoContextMenu(card, extra: [remove])
+            lockup.videoContextMenu(card, extra: [removeAction])
         } else {
             // Episodes and live rooms have no video card, so the video items do not apply to them.
             lockup.contextMenu {
-                Button(remove.title, systemImage: remove.systemImage, role: .destructive, action: remove.perform)
-                    .accessibilityIdentifier("menu.\(remove.id)")
+                Button(removeAction.title, systemImage: removeAction.systemImage, role: .destructive, action: removeAction.perform)
+                    .accessibilityIdentifier("menu.\(removeAction.id)")
             }
         }
     }
