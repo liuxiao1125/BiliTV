@@ -30,7 +30,7 @@ final class NavigationTests: BiliTVTestCase {
     /// 动态 clears it.
     func testNewItemsCountOnTheSidebar() {
         launch()
-        waitFor("screen.home")
+        waitFor("screen.popular")
         let tab = element("tab.following")
         let shows = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS '12'"), object: tab)
         XCTAssertEqual(XCTWaiter().wait(for: [shows], timeout: 12), .completed, "the count is not on the tab: \(tab.label)")
