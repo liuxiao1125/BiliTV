@@ -13,7 +13,7 @@ struct BiliTVApp: App {
     @State private var ambient = AmbientLight()
 
     init() {
-        let navigator = Navigator(tab: LaunchOptions.initialTab ?? .home)
+        let navigator = Navigator(tab: LaunchOptions.initialTab ?? .popular)
         _navigator = State(initialValue: navigator)
         _player = State(initialValue: PlayerCoordinator(navigator: navigator))
         FramePacingProbe.shared.startIfAsked()
