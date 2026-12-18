@@ -11,6 +11,7 @@ enum RealServices {
     /// One proxy for the app: every `make()` shares it, so what one part of the app prewarms or
     /// renews is what plays.
     static let proxy = BiliPlaybackProxy(client: client)
+    static let historyProgress = BiliHistoryProgressService(client: client)
 
     static func make() -> AppServices {
         AppServices(auth: BiliAuthService(client: client),
@@ -27,7 +28,8 @@ enum RealServices {
                     uploader: RealUploaderService(client: client),
                     library: RealLibraryService(client: client),
                     pgc: RealPGCService(client: client),
-                    live: RealLiveService(client: client))
+                    live: RealLiveService(client: client),
+                    historyProgress: historyProgress)
     }
 }
 
@@ -507,5 +509,76 @@ actor BiliPlaybackProxy: PlaybackProxy {
         // Another video started meanwhile: what is registered now is its own.
         guard prepares == seen else { return }
         await player.session.proxy.removeAll()
+    }
+}
+
+/// Reads cloud history lazily and shares each in-flight page across all visible cover cards.
+/// A page is fetched only while at least one requested bvid has not yet been found.
+actor BiliHistoryProgressService: WatchProgressService {
+    private let client: BiliClient
+    private var accountMID: Int?
+    private var updatedAt: Date?
+    private var positions: [String: Int] = [:]
+    private var cursor: HistoryEntryCursor?
+    private var exhausted = false
+    private var fetching: Task<HistoryEntryPage, Error>?
+    private var fetchingCursor: HistoryEntryCursor?
+
+    init(client: BiliClient) { self.client = client }
+
+    func progress(for bvid: String) async -> Int? {
+        guard let mid = await client.storedMID() else {
+            reset(for: nil)
+            return nil
+        }
+        if accountMID != mid || updatedAt.map({ Date().timeIntervalSince($0) > 120 }) ?? true {
+            reset(for: mid)
+        }
+        while positions[bvid] == nil && !exhausted {
+            do { try await loadNextPage() }
+            catch {
+                print("[HistoryProgress] history lookup failed: \\(error)")
+                return nil
+            }
+        }
+        return positions[bvid]
+    }
+
+    func invalidate() { reset(for: accountMID) }
+
+    private func reset(for mid: Int?) {
+        fetching?.cancel()
+        fetching = nil
+        fetchingCursor = nil
+        accountMID = mid
+        updatedAt = Date()
+        positions = [:]
+        cursor = nil
+        exhausted = mid == nil
+    }
+
+    private func loadNextPage() async throws {
+        let requestedCursor = cursor
+        let task: Task<HistoryEntryPage, Error>
+        if let current = fetching, fetchingCursor == requestedCursor {
+            task = current
+        } else {
+            let client = self.client
+            task = Task { try await client.historyEntries(.video, after: requestedCursor, pageSize: 50) }
+            fetching = task
+            fetchingCursor = requestedCursor
+        }
+        let page = try await task.value
+        // Several card tasks can await the same request. Only the first one advances the cursor.
+        guard cursor == requestedCursor else { return }
+        for entry in page.entries {
+            guard case let .video(bvid) = entry.target, positions[bvid] == nil,
+                  let progress = entry.progress else { continue }
+            positions[bvid] = progress
+        }
+        cursor = page.next
+        exhausted = page.next == nil
+        fetching = nil
+        fetchingCursor = nil
     }
 }
