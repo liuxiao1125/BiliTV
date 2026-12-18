@@ -217,7 +217,7 @@ fileprivate extension VideoCard {
     /// The same card with newer watch progress.
     func withProgress(_ seconds: Int) -> VideoCard {
         VideoCard(bvid: bvid, title: title, cover: cover, ownerName: ownerName, ownerMID: ownerMID, ownerFace: ownerFace,
-                  durationText: durationText, durationSeconds: durationSeconds, viewsText: viewsText, published: published,
+                  durationText: durationText, durationSeconds: durationSeconds, viewsText: viewsText, danmakuText: danmakuText, published: published,
                   progress: seconds, page: page)
     }
 }
