@@ -46,12 +46,13 @@ extension LockupModel {
     /// The usual mapping from a `VideoCard`. `meta` defaults to the play count.
     init(_ card: VideoCard, meta: String? = nil, isFollowed: Bool = false) {
         var fraction: Double?
+        let countParts = [card.viewsText.map { "▶︎ \($0)" }, card.danmakuText.map { "弹幕 \($0)" }].compactMap { $0 }
         if let p = card.progress {
             if p < 0 { fraction = 1 } else if let d = card.durationSeconds, d > 0, p > 0 { fraction = min(1, Double(p) / Double(d)) }
         }
         self.init(id: card.bvid, title: card.title, coverURL: card.coverURL(width: 672, height: 378),
                   durationText: card.durationText,
-                  bottomLeadingText: ([card.viewsText.map { "▶︎ \($0)" }, card.danmakuText.map { "弹幕 \($0)" }].compactMap { $0 }.joined(separator: "  ").isEmpty ? nil : [card.viewsText.map { "▶︎ \($0)" }, card.danmakuText.map { "弹幕 \($0)" }].compactMap { $0 }.joined(separator: "  ")),
+                  bottomLeadingText: countParts.isEmpty ? nil : countParts.joined(separator: "  "),
                   progress: fraction, ownerName: card.ownerName.isEmpty ? nil : card.ownerName,
                   ownerFace: card.ownerFace.flatMap { URL(string: "\($0.absoluteString)@96w_96h_1c.webp") },
                   meta: meta, isFollowed: isFollowed)
