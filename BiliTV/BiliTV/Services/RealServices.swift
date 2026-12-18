@@ -92,6 +92,7 @@ actor BiliAuthService: AuthService {
     func logout() async {
         try? await client.logout()
         cached = nil
+        await RealServices.historyProgress.invalidate()
     }
 }
 
@@ -509,6 +510,7 @@ actor BiliPlaybackProxy: PlaybackProxy {
         // Another video started meanwhile: what is registered now is its own.
         guard prepares == seen else { return }
         await player.session.proxy.removeAll()
+        await RealServices.historyProgress.invalidate()
     }
 }
 
@@ -537,7 +539,7 @@ actor BiliHistoryProgressService: WatchProgressService {
         while positions[bvid] == nil && !exhausted {
             do { try await loadNextPage() }
             catch {
-                print("[HistoryProgress] history lookup failed: \\(error)")
+                print("[HistoryProgress] history lookup failed: \(error)")
                 return nil
             }
         }
@@ -578,6 +580,7 @@ actor BiliHistoryProgressService: WatchProgressService {
         }
         cursor = page.next
         exhausted = page.next == nil
+        updatedAt = Date()
         fetching = nil
         fetchingCursor = nil
     }
