@@ -16,6 +16,8 @@ public struct VideoCard: Sendable, Hashable, Identifiable {
     public let durationSeconds: Int?
     /// "1.2万" style, already formatted.
     public let viewsText: String?
+    /// "1.2万" style, already formatted.
+    public let danmakuText: String?
     public let published: Date?
     /// History only: seconds watched; `nil` elsewhere, `-1` = finished.
     public let progress: Int?
@@ -23,10 +25,10 @@ public struct VideoCard: Sendable, Hashable, Identifiable {
     public let page: Int?
 
     public init(bvid: String, title: String, cover: URL?, ownerName: String, ownerMID: Int, ownerFace: URL? = nil,
-                durationText: String?, durationSeconds: Int? = nil, viewsText: String?, published: Date?, progress: Int? = nil, page: Int? = nil) {
+                durationText: String?, durationSeconds: Int? = nil, viewsText: String?, danmakuText: String? = nil, published: Date?, progress: Int? = nil, page: Int? = nil) {
         self.bvid = bvid; self.title = title; self.cover = cover; self.ownerName = ownerName; self.ownerMID = ownerMID
         self.ownerFace = ownerFace; self.durationText = durationText; self.durationSeconds = durationSeconds; self.viewsText = viewsText
-        self.published = published; self.progress = progress; self.page = page
+        self.danmakuText = danmakuText; self.published = published; self.progress = progress; self.page = page
     }
 
     /// Bilibili's image service resizes on the fly: `…jpg@672w_378h_1c.webp`.
@@ -104,7 +106,7 @@ struct FlexInt: Decodable, Sendable {
 struct RcmdFeed: Decodable {
     struct Item: Decodable {
         struct Owner: Decodable { let mid: Int?; let name: String?; let face: String? }
-        struct Stat: Decodable { let view: Int? }
+        struct Stat: Decodable { let view: Int?; let danmaku: Int? }
         let bvid: String?
         let goto: String?
         let title: String?
@@ -124,7 +126,7 @@ struct RcmdFeed: Decodable {
                              ownerName: i.owner?.name ?? "", ownerMID: i.owner?.mid ?? 0,
                              ownerFace: BiliFormat.imageURL(i.owner?.face),
                              durationText: i.duration.map(BiliFormat.duration), durationSeconds: i.duration,
-                             viewsText: i.stat?.view.map(BiliFormat.count),
+                             viewsText: i.stat?.view.map(BiliFormat.count), danmakuText: i.stat?.danmaku.map(BiliFormat.count),
                              published: i.pubdate.map { Date(timeIntervalSince1970: TimeInterval($0)) })
         }
     }
@@ -147,7 +149,7 @@ struct DynamicFeed: Decodable {
             struct Dyn: Decodable {
                 struct Major: Decodable {
                     struct Archive: Decodable {
-                        struct Stat: Decodable { let play: String? }
+                        struct Stat: Decodable { let play: String?; let danmaku: String? }
                         let bvid: String?
                         let title: String?
                         let cover: String?
@@ -175,7 +177,7 @@ struct DynamicFeed: Decodable {
                              ownerName: author?.name ?? "", ownerMID: author?.mid ?? 0,
                              ownerFace: BiliFormat.imageURL(author?.face),
                              durationText: a.duration_text.map(BiliFormat.normaliseDuration), viewsText: a.stat?.play,
-                             published: author?.pub_ts?.value.map { Date(timeIntervalSince1970: TimeInterval($0)) })
+                             danmakuText: a.stat?.danmaku.map(BiliFormat.siteCount), published: author?.pub_ts?.value.map { Date(timeIntervalSince1970: TimeInterval($0)) })
         }
         return DynamicPage(cards: cards, nextOffset: (has_more ?? false) ? offset.flatMap { $0.isEmpty ? nil : $0 } : nil)
     }
