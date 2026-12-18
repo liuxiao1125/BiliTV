@@ -533,9 +533,8 @@ actor BiliHistoryProgressService: WatchProgressService {
             reset(for: nil)
             return nil
         }
-        if accountMID != mid || updatedAt.map({ Date().timeIntervalSince($0) > 120 }) ?? true {
-            reset(for: mid)
-        }
+        let isStale = updatedAt.map { Date().timeIntervalSince($0) > 120 } ?? true
+        if accountMID != mid || isStale { reset(for: mid) }
         while positions[bvid] == nil && !exhausted {
             do { try await loadNextPage() }
             catch {
@@ -570,7 +569,16 @@ actor BiliHistoryProgressService: WatchProgressService {
             fetching = task
             fetchingCursor = requestedCursor
         }
-        let page = try await task.value
+        let page: HistoryEntryPage
+        do {
+            page = try await task.value
+        } catch {
+            if cursor == requestedCursor {
+                fetching = nil
+                fetchingCursor = nil
+            }
+            throw error
+        }
         // Several card tasks can await the same request. Only the first one advances the cursor.
         guard cursor == requestedCursor else { return }
         for entry in page.entries {
