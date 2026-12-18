@@ -44,7 +44,7 @@ struct SpecialOperationList: Decodable {
     struct Item: Decodable {
         struct Object: Decodable {
             struct Owner: Decodable { let mid: FlexInt?; let name: String?; let face: String? }
-            struct Stat: Decodable { let view: FlexInt? }
+            struct Stat: Decodable { let view: FlexInt?; let danmaku: FlexInt? }
             let title: String?
             let pic: String?
             let duration: FlexInt?
@@ -64,7 +64,8 @@ struct SpecialOperationList: Decodable {
             return VideoCard(bvid: bv, title: title, cover: BiliFormat.imageURL(o.pic), ownerName: o.owner?.name ?? "",
                              ownerMID: o.owner?.mid?.value ?? 0, ownerFace: BiliFormat.imageURL(o.owner?.face),
                              durationText: seconds.map(BiliFormat.duration), durationSeconds: seconds,
-                             viewsText: o.stat?.view?.value.map(BiliFormat.count), published: Lenient.date(o.pubdate))
+                             viewsText: o.stat?.view?.value.map(BiliFormat.count), danmakuText: o.stat?.danmaku?.value.map(BiliFormat.count),
+                             published: Lenient.date(o.pubdate))
         }
     }
     struct Page: Decodable { let total: FlexInt? }
@@ -83,7 +84,7 @@ struct SpecialPlaylistDetail: Decodable {
     struct Info: Decodable { let media_count: FlexInt? }
     struct Media: Decodable {
         struct Upper: Decodable { let mid: FlexInt?; let name: String?; let face: String? }
-        struct Count: Decodable { let play: FlexInt? }
+        struct Count: Decodable { let play: FlexInt?; let danmaku: FlexInt? }
         let bvid: String?
         let bv_id: String?
         let title: String?
@@ -104,7 +105,8 @@ struct SpecialPlaylistDetail: Decodable {
             return VideoCard(bvid: bv, title: title, cover: BiliFormat.imageURL(cover), ownerName: upper?.name ?? "",
                              ownerMID: upper?.mid?.value ?? 0, ownerFace: BiliFormat.imageURL(upper?.face),
                              durationText: seconds.map(BiliFormat.duration), durationSeconds: seconds,
-                             viewsText: cnt_info?.play?.value.map(BiliFormat.count), published: Lenient.date(pubtime))
+                             viewsText: cnt_info?.play?.value.map(BiliFormat.count), danmakuText: cnt_info?.danmaku?.value.map(BiliFormat.count),
+                             published: Lenient.date(pubtime))
         }
     }
     let info: Info?
