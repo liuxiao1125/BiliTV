@@ -218,7 +218,7 @@ struct ViewDetailResponse: Decodable {
 
     struct RelatedDTO: Decodable {
         struct Owner: Decodable { let mid: FlexInt?; let name: String?; let face: String? }
-        struct Stat: Decodable { let view: FlexInt? }
+        struct Stat: Decodable { let view: FlexInt?; let danmaku: FlexInt? }
         let bvid: String?
         let title: String?
         let pic: String?
@@ -362,7 +362,8 @@ struct ViewDetailResponse: Decodable {
             guard r.is_ogv?.value != true else { return nil }
             return VideoCard.archive(bvid: r.bvid, title: r.title, cover: r.pic, ownerName: r.owner?.name,
                                      ownerMID: r.owner?.mid?.value, ownerFace: r.owner?.face, duration: r.duration?.value,
-                                     views: r.stat?.view?.value, published: r.pubdate?.value)
+                                     views: r.stat?.view?.value, published: r.pubdate?.value,
+                                     danmaku: r.stat?.danmaku?.value)
         }
         let notice = v.argue_info?.argue_msg.flatMap { $0.isEmpty ? nil : $0 }
         return VideoDetail(bvid: bvid, aid: aid, cid: cid, title: title, cover: BiliFormat.imageURL(v.pic),
@@ -395,12 +396,12 @@ extension BiliClient {
 extension VideoCard {
     /// A card for a plain archive entry; `nil` without a bvid or title.
     static func archive(bvid: String?, title: String?, cover: String?, ownerName: String?, ownerMID: Int?,
-                        ownerFace: String? = nil, duration: Int?, views: Int?, published: Int?) -> VideoCard? {
+                        ownerFace: String? = nil, duration: Int?, views: Int?, published: Int?, danmaku: Int? = nil) -> VideoCard? {
         guard let bvid, !bvid.isEmpty, let title, !title.isEmpty else { return nil }
         return VideoCard(bvid: bvid, title: title, cover: BiliFormat.imageURL(cover), ownerName: ownerName ?? "",
                          ownerMID: ownerMID ?? 0, ownerFace: BiliFormat.imageURL(ownerFace),
                          durationText: duration.map(BiliFormat.duration), durationSeconds: duration,
-                         viewsText: views.map(BiliFormat.count),
+                         viewsText: views.map(BiliFormat.count), danmakuText: danmaku.map(BiliFormat.count),
                          published: published.map { Date(timeIntervalSince1970: TimeInterval($0)) })
     }
 }
