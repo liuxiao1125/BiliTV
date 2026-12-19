@@ -45,7 +45,7 @@ struct HomeScreen: View {
         .modifier(FirstRowEffects(hero: hero, back: plan?.leads == true ? backToFirstRow : nil))
         // Focus coming into the page (the sidebar closing) lands on the item the hero shows: at launch
         // the first item of the first row.
-        .modifier(HeroDefaultFocus(hero: hero, focus: $focus))
+        .modifier(HeroDefaultFocus(hero: hero, focus: $focus, priority: .userInitiated))
         .screenID("home")
         .onPlayPauseCommand(perform: playPause)
         .navigationDestination(for: HomeDestination.self) { destination in
@@ -79,7 +79,10 @@ struct HomeScreen: View {
             // first item, and focus that was in the old row, or on 扫码登录, goes there too. The
             // focused card may have gone with the old row already.
             hero.show(first)
-            if tracker.current?.isInFirstRow == true || (!old.isEmpty && tracker.current == nil && hero.inFirstRow) {
+            // On the first launch there is no previous row yet. The sidebar can still own
+            // focus, so explicitly place it on the first mounted card instead of relying only on
+            // the default-focus hint (which tvOS may treat as automatic and leave the sidebar open).
+            if tracker.current?.isInFirstRow == true || (tracker.current == nil && (old.isEmpty || hero.inFirstRow)) {
                 place(.first(first))
             }
             if ambient?.source == nil, let item = model?.leadItems.first {
