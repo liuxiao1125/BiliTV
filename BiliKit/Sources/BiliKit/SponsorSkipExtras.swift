@@ -53,7 +53,7 @@ public enum SponsorSkipAPI {
     public static func url(bvid: String) -> URL {
         let prefix = SHA256.hash(data: Data(bvid.utf8)).prefix(2).map { String(format: "%02x", $0) }.joined()
         let categories = SponsorSkipCategory.allCases.map { "\"\($0.rawValue)\"" }.joined(separator: ",")
-        var components = URLComponents(string: "https://bsbsb.top/api/skipSegments/\(prefix)")!
+        var components = URLComponents(string: "https://bsb.prts.cc/api/skipSegments/\(prefix)")!
         components.queryItems = [URLQueryItem(name: "categories", value: "[\(categories)]")]
         return components.url!
     }
