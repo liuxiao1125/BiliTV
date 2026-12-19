@@ -70,8 +70,14 @@ struct PopularScreen: View {
         .screenID("popular")
         .onChange(of: segment) { memory.isWaiting = false }
         .onChange(of: store.flatMap(firstItem)) { _, first in
-            // Focus came in before the list did and waited on the bar: it goes to the first item.
-            if let first, memory.isWaiting, tracker.current.map(Self.isOnTheBar) == true { focus = first }
+            // On launch the sidebar can still own system focus (tracker.current is nil). Once the
+            // first video exists, move focus into the page so tvOS collapses the sidebar. If focus
+            // has already moved to a page control, keep the same entry behavior; never steal focus
+            // after the user has started navigating the page.
+            if let first, memory.isWaiting,
+               tracker.current == nil || tracker.current.map(Self.isOnTheBar) == true {
+                focus = first
+            }
         }
         .task { if store == nil { store = PopularStore(services) } }
     }
