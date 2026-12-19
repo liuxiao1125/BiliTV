@@ -81,7 +81,7 @@ private func segment(_ id: String, _ start: Double, _ end: Double, _ category: S
     /// `BV1GJ411x7h7` is the public video whose bucket (`d5c2`) answered the fixture's request.
     @Test func theLookupNamesOnlyAHashPrefix() {
         let url = SponsorSkipAPI.url(bvid: "BV1GJ411x7h7").absoluteString
-        #expect(url == "https://bsbsb.top/api/skipSegments/d5c2?categories=%5B%22sponsor%22,%22selfpromo%22,%22intro%22,%22outro%22,%22interaction%22%5D")
+        #expect(url == "https://bsb.prts.cc/api/skipSegments/d5c2?categories=%5B%22sponsor%22,%22selfpromo%22,%22intro%22,%22outro%22,%22interaction%22%5D")
         #expect(!url.contains("BV1GJ411x7h7"))
     }
 
