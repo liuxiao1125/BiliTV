@@ -51,8 +51,11 @@ extension LockupModel {
         if let p = card.progress {
             if p < 0 { fraction = 1 } else if let d = card.durationSeconds, d > 0, p > 0 { fraction = min(1, Double(p) / Double(d)) }
         }
+        // Some feed endpoints provide only the display duration. Keep the seconds available
+        // for the cloud-history progress fraction in every VideoLockup, including 热门.
+        let durationSeconds = card.durationSeconds ?? BiliFormat.durationSeconds(card.durationText)
         self.init(id: card.bvid, title: card.title, coverURL: card.coverURL(width: 672, height: 378),
-                  durationText: card.durationText, durationSeconds: card.durationSeconds,
+                  durationText: card.durationText, durationSeconds: durationSeconds,
                   bottomLeadingText: countParts.isEmpty ? nil : countParts.joined(separator: "  "),
                   progress: fraction, ownerName: card.ownerName.isEmpty ? nil : card.ownerName,
                   ownerFace: card.ownerFace.flatMap { URL(string: "\($0.absoluteString)@96w_96h_1c.webp") },
