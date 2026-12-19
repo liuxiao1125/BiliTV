@@ -187,7 +187,7 @@ struct LiveRoomDTO: Decodable {
 struct MediaListDTO: Decodable {
     struct Media: Decodable {
         struct Upper: Decodable { let mid: FlexInt?; let name: String?; let face: String? }
-        struct Count: Decodable { let play: FlexInt? }
+        struct Count: Decodable { let play: FlexInt?; let danmaku: FlexInt? }
         let id: FlexInt?
         let bv_id: String?
         let title: String?
@@ -208,7 +208,7 @@ struct MediaListDTO: Decodable {
         let cards = media.filter { ($0.type?.value ?? 2) == 2 }.compactMap { m in
             VideoCard.archive(bvid: m.bv_id, title: m.title, cover: m.cover, ownerName: m.upper?.name, ownerMID: m.upper?.mid?.value,
                               ownerFace: m.upper?.face, duration: m.duration?.value, views: m.cnt_info?.play?.value,
-                              published: m.pubtime?.value)
+                              published: m.pubtime?.value, danmaku: m.cnt_info?.danmaku?.value)
         }
         let next = (has_more?.value ?? false) ? media.last?.id?.value.map(SpaceVideoCursor.init) : nil
         return SpaceVideoPage(cards: cards, total: total_count?.value ?? cards.count, next: next)
@@ -257,7 +257,7 @@ struct CollectionArchivesDTO: Decodable {
         let page_size: FlexInt?, size: FlexInt?, total: FlexInt?
     }
     struct Archive: Decodable {
-        struct Stat: Decodable { let view: FlexInt? }
+        struct Stat: Decodable { let view: FlexInt?; let danmaku: FlexInt? }
         let bvid: String?
         let title: String?
         let pic: String?
@@ -271,7 +271,8 @@ struct CollectionArchivesDTO: Decodable {
     func spacePage(requested pn: Int) -> SpacePage {
         let cards = (archives?.elements ?? []).compactMap { a in
             VideoCard.archive(bvid: a.bvid, title: a.title, cover: a.pic, ownerName: nil, ownerMID: nil,
-                              duration: a.duration?.value, views: a.stat?.view?.value, published: a.pubdate?.value)
+                              duration: a.duration?.value, views: a.stat?.view?.value, published: a.pubdate?.value,
+                              danmaku: a.stat?.danmaku?.value)
         }
         let size = page?.page_size?.value ?? page?.size?.value ?? 30
         let total = page?.total?.value ?? 0

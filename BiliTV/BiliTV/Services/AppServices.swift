@@ -22,6 +22,7 @@ struct AppServices: Sendable {
     let library: any LibraryService
     let pgc: any PGCService
     let live: any LiveService
+    let historyProgress: any WatchProgressService
 
     /// Real BiliKit / BTRCore services; pass `-useMocks` as a launch argument for the offline mocks.
     static func makeDefault() -> AppServices {
@@ -44,7 +45,8 @@ struct AppServices: Sendable {
             uploader: MockUploaderService(),
             library: MockLibraryService(),
             pgc: MockPGCService(),
-            live: MockLiveService()
+            live: MockLiveService(),
+            historyProgress: MockWatchProgressService()
         )
     }
 }

@@ -150,7 +150,7 @@ struct PopularReason: Decodable {
 /// An archive of `popular`, `popular/series/one`, `popular/precious` and `ranking/v2`.
 struct PopularArchive: Decodable {
     struct Owner: Decodable { let mid: FlexInt?; let name: String?; let face: String? }
-    struct Stat: Decodable { let view: FlexInt? }
+    struct Stat: Decodable { let view: FlexInt?; let danmaku: FlexInt? }
     let bvid: String?
     let title: String?
     let pic: String?
@@ -167,7 +167,7 @@ struct PopularArchive: Decodable {
         return VideoCard(bvid: bv, title: title, cover: BiliFormat.imageURL(pic), ownerName: owner?.name ?? "",
                          ownerMID: owner?.mid?.value ?? 0, ownerFace: BiliFormat.imageURL(owner?.face),
                          durationText: seconds.map(BiliFormat.duration), durationSeconds: seconds,
-                         viewsText: stat?.view?.value.map(BiliFormat.count), published: Lenient.date(pubdate))
+                         viewsText: stat?.view?.value.map(BiliFormat.count), danmakuText: stat?.danmaku?.value.map(BiliFormat.count), published: Lenient.date(pubdate))
     }
 
     var popular: PopularVideo? {

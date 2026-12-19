@@ -27,7 +27,7 @@ public struct LibraryVideoPage: Sendable {
 struct WatchLaterListDTO: Decodable {
     struct Item: Decodable {
         struct Owner: Decodable { let mid: FlexInt?; let name: String?; let face: String? }
-        struct Stat: Decodable { let view: FlexInt? }
+        struct Stat: Decodable { let view: FlexInt?; let danmaku: FlexInt? }
         let aid: FlexInt?
         let bvid: String?
         let title: String?
@@ -44,7 +44,7 @@ struct WatchLaterListDTO: Decodable {
             let card = VideoCard(bvid: bvid, title: title, cover: BiliFormat.imageURL(pic), ownerName: owner?.name ?? "",
                                  ownerMID: owner?.mid?.value ?? 0, ownerFace: BiliFormat.imageURL(owner?.face),
                                  durationText: duration?.value.map(BiliFormat.duration), durationSeconds: duration?.value,
-                                 viewsText: stat?.view?.value.map(BiliFormat.count),
+                                 viewsText: stat?.view?.value.map(BiliFormat.count), danmakuText: stat?.danmaku?.value.map(BiliFormat.count),
                                  published: pubdate?.value.map { Date(timeIntervalSince1970: TimeInterval($0)) },
                                  progress: progress == 0 ? nil : progress)
             return LibraryVideo(aid: aid, card: card)
@@ -59,7 +59,7 @@ struct WatchLaterListDTO: Decodable {
 struct FavFolderMediaDTO: Decodable {
     struct Media: Decodable {
         struct Upper: Decodable { let mid: FlexInt?; let name: String?; let face: String? }
-        struct Count: Decodable { let play: FlexInt? }
+        struct Count: Decodable { let play: FlexInt?; let danmaku: FlexInt? }
         let id: FlexInt?
         /// 2 video, 12 audio, 21 合集.
         let type: FlexInt?
@@ -80,7 +80,7 @@ struct FavFolderMediaDTO: Decodable {
             let card = VideoCard(bvid: bvid, title: title, cover: BiliFormat.imageURL(cover), ownerName: upper?.name ?? "",
                                  ownerMID: upper?.mid?.value ?? 0, ownerFace: BiliFormat.imageURL(upper?.face),
                                  durationText: duration?.value.map(BiliFormat.duration), durationSeconds: duration?.value,
-                                 viewsText: cnt_info?.play?.value.map(BiliFormat.count),
+                                 viewsText: cnt_info?.play?.value.map(BiliFormat.count), danmakuText: cnt_info?.danmaku?.value.map(BiliFormat.count),
                                  published: pubtime?.value.map { Date(timeIntervalSince1970: TimeInterval($0)) })
             return LibraryVideo(aid: aid, card: card)
         }

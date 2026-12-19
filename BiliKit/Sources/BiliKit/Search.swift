@@ -209,6 +209,7 @@ struct SearchVideoItem: Decodable {
     let mid: FlexInt?
     let upic: String?
     let play: FlexInt?
+    let video_review: FlexInt?
     /// "11:19"; minutes may exceed 59.
     let duration: String?
     let pubdate: FlexInt?
@@ -220,7 +221,7 @@ struct SearchVideoItem: Decodable {
         return VideoCard(bvid: bv, title: BiliFormat.stripHTML(title), cover: BiliFormat.imageURL(pic),
                          ownerName: author ?? "", ownerMID: mid?.value ?? 0, ownerFace: BiliFormat.imageURL(upic),
                          durationText: seconds.map(BiliFormat.duration), durationSeconds: seconds,
-                         viewsText: play?.value.map(BiliFormat.count), published: Lenient.date(pubdate))
+                         viewsText: play?.value.map(BiliFormat.count), danmakuText: video_review?.value.map(BiliFormat.count), published: Lenient.date(pubdate))
     }
 }
 

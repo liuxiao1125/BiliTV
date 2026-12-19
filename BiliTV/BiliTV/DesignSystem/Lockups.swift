@@ -22,6 +22,9 @@ struct LockupModel: Identifiable, Hashable {
     var coverURL: URL?
     /// Bottom-right chip, for example "12:48".
     var durationText: String? = nil
+    var durationSeconds: Int? = nil
+    /// Compact play and danmaku counts shown over the lower-left of the cover.
+    var bottomLeadingText: String? = nil
     /// Watched fraction, 0…1. Shows the progress bar.
     var progress: Double? = nil
     var ownerName: String? = nil
@@ -44,13 +47,16 @@ extension LockupModel {
     /// The usual mapping from a `VideoCard`. `meta` defaults to the play count.
     init(_ card: VideoCard, meta: String? = nil, isFollowed: Bool = false) {
         var fraction: Double?
+        let countParts = [card.viewsText.map { "▶︎ \($0)" }, card.danmakuText.map { "弹幕 \($0)" }].compactMap { $0 }
         if let p = card.progress {
             if p < 0 { fraction = 1 } else if let d = card.durationSeconds, d > 0, p > 0 { fraction = min(1, Double(p) / Double(d)) }
         }
         self.init(id: card.bvid, title: card.title, coverURL: card.coverURL(width: 672, height: 378),
-                  durationText: card.durationText, progress: fraction, ownerName: card.ownerName.isEmpty ? nil : card.ownerName,
+                  durationText: card.durationText, durationSeconds: card.durationSeconds,
+                  bottomLeadingText: countParts.isEmpty ? nil : countParts.joined(separator: "  "),
+                  progress: fraction, ownerName: card.ownerName.isEmpty ? nil : card.ownerName,
                   ownerFace: card.ownerFace.flatMap { URL(string: "\($0.absoluteString)@96w_96h_1c.webp") },
-                  meta: meta ?? card.viewsText.map { "\($0) 播放" }, isFollowed: isFollowed)
+                  meta: meta, isFollowed: isFollowed)
     }
 }
 
@@ -163,14 +169,21 @@ struct VideoLockup: View {
 
     @Environment(AmbientLight.self) private var ambient: AmbientLight?
     @Environment(PlayerCoordinator.self) private var player: PlayerCoordinator?
+    @Environment(\.services) private var services
+    @State private var cloudProgress: Int?
 
     var body: some View {
         let height = (width * 9 / 16).rounded()
+        let watchedFraction: Double? = model.progress ?? cloudProgress.flatMap { seconds in
+            if seconds < 0 { return 1 }
+            guard let duration = model.durationSeconds, duration > 0, seconds > 0 else { return nil }
+            return min(1, Double(seconds) / Double(duration))
+        }
         Lockup(artwork: CGSize(width: width, height: height), shape: .roundedRectangle(radius: Theme.Metrics.coverRadius),
-               spokenText: [model.badge, model.title, model.ownerName, model.meta, model.durationText].compactMap { $0 }.joined(separator: "，"),
+               spokenText: [model.badge, model.title, model.bottomLeadingText, model.ownerName, model.meta, model.durationText].compactMap { $0 }.joined(separator: "，"),
                identifier: model.accessibilityID, action: action, onFocusChange: focusChanged) { focus in
             CoverArtwork(url: model.coverURL, size: CGSize(width: width, height: height), topLeading: model.badge,
-                         topLeadingIsLive: model.badgeIsLive, bottomTrailing: model.durationText, progress: model.progress) { loaded in
+                         topLeadingIsLive: model.badgeIsLive, bottomTrailing: model.durationText, bottomLeading: model.bottomLeadingText, progress: watchedFraction) { loaded in
                 focus.tint = loaded.tint
                 if focus.isFocused { ambient?.focus(imageURL: model.coverURL, tint: loaded.tint) }
             }
@@ -179,6 +192,11 @@ struct VideoLockup: View {
             .reportsFocus()
         } caption: { focus in
             VideoLockupCaption(model: model, lift: Theme.Metrics.liftOffset(width * 9 / 16), focus: focus)
+        }
+        .task(id: model.id) {
+            cloudProgress = nil
+            guard model.progress == nil else { return }
+            cloudProgress = await services.historyProgress.progress(for: model.id)
         }
     }
 

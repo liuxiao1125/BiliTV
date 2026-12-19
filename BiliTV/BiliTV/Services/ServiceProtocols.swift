@@ -279,3 +279,11 @@ extension PlaybackProxy {
     func preload(_ info: PlayInfo, startPosition: Double, configuration: ProxyConfiguration) async {}
     func discardPreload(bvid: String) async {}
 }
+
+// MARK: - Cloud watch progress
+
+/// Resolves a video's latest cloud-history position. Implementations share and cache history pages
+/// so every cover card can ask independently without issuing one request per card.
+protocol WatchProgressService: Sendable {
+    func progress(for bvid: String) async -> Int?
+}

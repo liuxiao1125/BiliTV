@@ -125,7 +125,7 @@ struct DynamicFeedResult: Decodable {
 
     struct Major: Decodable {
         struct Archive: Decodable {
-            struct Stat: Decodable { let play: Lenient.Text? }
+            struct Stat: Decodable { let play: Lenient.Text?; let danmaku: Lenient.Text? }
             let bvid: String?
             let title: String?
             let cover: String?
@@ -204,7 +204,7 @@ struct DynamicFeedResult: Decodable {
             content = .video(VideoCard(bvid: bv, title: title, cover: BiliFormat.imageURL(a.cover), ownerName: name,
                                        ownerMID: mid, ownerFace: face,
                                        durationText: a.duration_text.map(BiliFormat.normaliseDuration),
-                                       viewsText: Lenient.text(a.stat?.play?.value), published: published))
+                                       viewsText: Lenient.text(a.stat?.play?.value), danmakuText: Lenient.text(a.stat?.danmaku?.value).map(BiliFormat.siteCount), published: published))
         } else if let p = major.pgc, let season = p.season_id?.value, let ep = p.epid?.value {
             content = .episode(DynamicEpisode(seasonID: season, episodeID: ep, title: p.title ?? "",
                                               cover: BiliFormat.imageURL(p.cover), badge: Lenient.text(p.badge?.text)))

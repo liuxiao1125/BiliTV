@@ -65,3 +65,8 @@ struct MockPlaybackProxy: PlaybackProxy {
 
     func stop() async {}
 }
+
+/// No cloud history is fetched in offline UI-test mode.
+struct MockWatchProgressService: WatchProgressService {
+    func progress(for bvid: String) async -> Int? { nil }
+}

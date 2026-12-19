@@ -63,7 +63,7 @@ public struct ZonePage: Sendable {
 struct ZoneFeed: Decodable {
     struct Archive: Decodable {
         struct Author: Decodable { let mid: FlexInt?; let name: String?; let face: String? }
-        struct Stat: Decodable { let view: FlexInt? }
+        struct Stat: Decodable { let view: FlexInt?; let danmaku: FlexInt? }
         let bvid: String?
         let title: String?
         let cover: String?
@@ -79,7 +79,8 @@ struct ZoneFeed: Decodable {
             return VideoCard(bvid: bv, title: title, cover: BiliFormat.imageURL(cover), ownerName: author?.name ?? "",
                              ownerMID: author?.mid?.value ?? 0, ownerFace: BiliFormat.imageURL(author?.face),
                              durationText: seconds.map(BiliFormat.duration), durationSeconds: seconds,
-                             viewsText: stat?.view?.value.map(BiliFormat.count), published: Lenient.date(pubdate))
+                             viewsText: stat?.view?.value.map(BiliFormat.count), danmakuText: stat?.danmaku?.value.map(BiliFormat.count),
+                             published: Lenient.date(pubdate))
         }
     }
     let archives: [Lenient.Item<Archive>]?

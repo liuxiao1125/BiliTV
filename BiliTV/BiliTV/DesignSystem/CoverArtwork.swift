@@ -23,6 +23,7 @@ struct CoverArtwork: UIViewRepresentable {
     var topLeadingIsLive = false
     var topTrailing: String? = nil
     var bottomTrailing: String? = nil
+    var bottomLeading: String? = nil
     /// Watched fraction, 0…1, along the bottom edge.
     var progress: Double? = nil
     /// An accent dot at the top right: something new (a followed season with a new episode).
@@ -38,7 +39,7 @@ struct CoverArtwork: UIViewRepresentable {
         view.onLoad = onLoad
         view.show(CoverArtworkView.Content(url: url, maxPixel: maxPixel, radius: radius, topLeading: topLeading,
                                            topLeadingIsLive: topLeadingIsLive, topTrailing: topTrailing,
-                                           bottomTrailing: bottomTrailing, progress: progress, dot: dot, ring: ring))
+                                           bottomTrailing: bottomTrailing, bottomLeading: bottomLeading, progress: progress, dot: dot, ring: ring))
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: CoverArtworkView, context: Context) -> CGSize? { size }
@@ -54,6 +55,7 @@ final class CoverArtworkView: UIView {
         var topLeadingIsLive: Bool
         var topTrailing: String?
         var bottomTrailing: String?
+        var bottomLeading: String?
         var progress: Double?
         var dot: Bool
         var ring: Bool
@@ -69,6 +71,7 @@ final class CoverArtworkView: UIView {
     private let topLeadingChip = Chip()
     private let topTrailingChip = Chip()
     private let bottomTrailingChip = Chip()
+    private let bottomLeadingChip = Chip()
     private var content: Content?
     private var loading: Task<Void, Never>?
 
@@ -93,7 +96,7 @@ final class CoverArtworkView: UIView {
         ringLayer.strokeColor = UIColor(Theme.Palette.accent).cgColor
         ringLayer.lineWidth = 5
         layer.addSublayer(ringLayer)
-        for chip in [topLeadingChip, topTrailingChip, bottomTrailingChip] { addSubview(chip) }
+        for chip in [topLeadingChip, topTrailingChip, bottomTrailingChip, bottomLeadingChip] { addSubview(chip) }
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
@@ -108,6 +111,7 @@ final class CoverArtworkView: UIView {
         topLeadingChip.set(next.topLeading, prominent: next.topLeadingIsLive)
         topTrailingChip.set(next.topTrailing, prominent: false)
         bottomTrailingChip.set(next.bottomTrailing, prominent: false)
+        bottomLeadingChip.set(next.bottomLeading, prominent: false, compact: true)
         if urlChanged { load(next.url, maxPixel: next.maxPixel) }
         setNeedsLayout()
     }
@@ -126,9 +130,9 @@ final class CoverArtworkView: UIView {
         dotLayer.frame = CGRect(x: bounds.width - 14 - 18, y: 14, width: 18, height: 18)
         dotLayer.cornerRadius = 9
         if let progress = content?.progress {
-            let line = CGRect(x: 0, y: bounds.height - 5, width: bounds.width, height: 5)
+            let line = CGRect(x: 0, y: bounds.height - 3, width: bounds.width, height: 3)
             track.frame = line
-            bar.frame = CGRect(x: 0, y: line.minY, width: bounds.width * min(1, max(0, progress)), height: 5)
+            bar.frame = CGRect(x: 0, y: line.minY, width: bounds.width * min(1, max(0, progress)), height: 3)
             track.isHidden = false
             bar.isHidden = false
         } else {
@@ -144,6 +148,8 @@ final class CoverArtworkView: UIView {
         bottomTrailingChip.sizeToFit()
         bottomTrailingChip.frame.origin = CGPoint(x: bounds.width - inset - bottomTrailingChip.frame.width,
                                                   y: bounds.height - inset - bottomTrailingChip.frame.height)
+        bottomLeadingChip.sizeToFit()
+        bottomLeadingChip.frame.origin = CGPoint(x: inset, y: bounds.height - inset - bottomLeadingChip.frame.height)
     }
 
     /// A picture in memory shows at once; one that has to load fades in over the placeholder.
@@ -204,17 +210,18 @@ private final class Chip: UILabel {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
-    func set(_ text: String?, prominent: Bool) {
+    func set(_ text: String?, prominent: Bool, compact: Bool = false) {
         isHidden = text == nil
         guard let text else { return }
         self.text = text
+        font = UIFont.monospacedDigitSystemFont(ofSize: compact ? 16 : 22, weight: .semibold)
         textColor = prominent ? UIColor(Theme.Palette.onAccent) : .white
         backgroundColor = prominent ? UIColor(Theme.Palette.accent) : UIColor(white: 0, alpha: 0.6)
     }
 
     override func sizeThatFits(_ size: CGSize) -> CGSize {
         let text = super.sizeThatFits(size)
-        return CGSize(width: ceil(text.width) + 24, height: 34)
+        return CGSize(width: ceil(text.width) + (font.pointSize < 20 ? 18 : 24), height: font.pointSize < 20 ? 28 : 34)
     }
 
     override func layoutSubviews() {
