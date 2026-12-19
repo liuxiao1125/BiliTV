@@ -74,10 +74,19 @@ struct PopularScreen: View {
         // leaving focus on the sidebar and the sidebar expanded.
         .task(id: store.flatMap(firstItem)) {
             guard let first = store.flatMap(firstItem) else { return }
+            // tvOS launches sidebar-style tabs with focus in the sidebar. The first card lives in a
+            // lazy grid, so one assignment can happen before that card is mounted and be discarded.
+            // Retry until the focus tracker confirms the card took focus; that is what collapses
+            // the sidebar. Stop as soon as the user has moved focus into the page.
             try? await Task.sleep(for: .milliseconds(450))
             guard !Task.isCancelled, memory.isWaiting else { return }
-            if let current = tracker.current, !Self.isOnTheBar(current) { return }
-            focus = first
+            for _ in 0..<20 {
+                guard !Task.isCancelled, memory.isWaiting else { return }
+                if let current = tracker.current, !Self.isOnTheBar(current) { return }
+                focus = first
+                try? await Task.sleep(for: .milliseconds(50))
+                if tracker.current == first { return }
+            }
         }
         .task { if store == nil { store = PopularStore(services) } }
     }
