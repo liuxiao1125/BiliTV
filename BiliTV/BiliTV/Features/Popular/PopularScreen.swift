@@ -69,15 +69,15 @@ struct PopularScreen: View {
         .ambientBackground(intensity: 0.4)
         .screenID("popular")
         .onChange(of: segment) { memory.isWaiting = false }
-        .onChange(of: store.flatMap(firstItem)) { _, first in
-            // On launch the sidebar can still own system focus (tracker.current is nil). Once the
-            // first video exists, move focus into the page so tvOS collapses the sidebar. If focus
-            // has already moved to a page control, keep the same entry behavior; never steal focus
-            // after the user has started navigating the page.
-            if let first, memory.isWaiting,
-               tracker.current == nil || tracker.current.map(Self.isOnTheBar) == true {
-                focus = first
-            }
+        // Wait until the first lockup has been inserted into the lazy grid before assigning
+        // focus. Setting FocusState in the same update that creates the card can be dropped by tvOS,
+        // leaving focus on the sidebar and the sidebar expanded.
+        .task(id: store.flatMap(firstItem)) {
+            guard let first = store.flatMap(firstItem) else { return }
+            try? await Task.sleep(for: .milliseconds(450))
+            guard !Task.isCancelled, memory.isWaiting else { return }
+            if let current = tracker.current, !Self.isOnTheBar(current) { return }
+            focus = first
         }
         .task { if store == nil { store = PopularStore(services) } }
     }
