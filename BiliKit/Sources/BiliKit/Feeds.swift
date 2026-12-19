@@ -79,6 +79,14 @@ public enum BiliFormat {
         return duration(parts.reduce(0) { $0 * 60 + $1 })
     }
 
+    /// Converts a site's "MM:SS" / "HH:MM:SS" duration string to seconds.
+    public static func durationSeconds(_ s: String?) -> Int? {
+        guard let s else { return nil }
+        let parts = s.split(separator: ":").compactMap { Int($0) }
+        guard !parts.isEmpty, parts.count <= 3 else { return nil }
+        return parts.reduce(0) { $0 * 60 + $1 }
+    }
+
     /// Search titles come as HTML: `<em class="keyword">4K</em> &amp; …`.
     public static func stripHTML(_ s: String) -> String {
         var out = s.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
