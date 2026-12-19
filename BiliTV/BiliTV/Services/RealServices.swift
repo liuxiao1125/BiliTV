@@ -565,7 +565,9 @@ actor BiliHistoryProgressService: WatchProgressService {
             task = current
         } else {
             let client = self.client
-            task = Task { try await client.historyEntries(.video, after: requestedCursor, pageSize: 50) }
+            // Bilibili's history cursor endpoint accepts at most 30 items per page.
+            // Asking for 50 can be rejected by the API, which made every cover lookup return nil.
+            task = Task { try await client.historyEntries(.video, after: requestedCursor, pageSize: 30) }
             fetching = task
             fetchingCursor = requestedCursor
         }
@@ -589,6 +591,7 @@ actor BiliHistoryProgressService: WatchProgressService {
         cursor = page.next
         exhausted = page.next == nil
         updatedAt = Date()
+        print("[HistoryProgress] page entries=\(page.entries.count), matched=\(positions.count), next=\(page.next != nil), exhausted=\(exhausted)")
         fetching = nil
         fetchingCursor = nil
     }
