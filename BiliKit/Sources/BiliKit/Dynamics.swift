@@ -203,7 +203,7 @@ struct DynamicFeedResult: Decodable {
         if let a = major.archive, let bv = Lenient.text(a.bvid), let title = a.title {
             content = .video(VideoCard(bvid: bv, title: title, cover: BiliFormat.imageURL(a.cover), ownerName: name,
                                        ownerMID: mid, ownerFace: face,
-                                       durationText: a.duration_text.map(BiliFormat.normaliseDuration),
+                                       durationText: a.duration_text.map(BiliFormat.normaliseDuration), durationSeconds: BiliFormat.durationSeconds(a.duration_text),
                                        viewsText: Lenient.text(a.stat?.play?.value), danmakuText: Lenient.text(a.stat?.danmaku?.value).map(BiliFormat.siteCount), published: published))
         } else if let p = major.pgc, let season = p.season_id?.value, let ep = p.epid?.value {
             content = .episode(DynamicEpisode(seasonID: season, episodeID: ep, title: p.title ?? "",
