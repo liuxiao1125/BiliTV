@@ -13,9 +13,9 @@ Decoder and skip rules: `BiliKit/Sources/BiliKit/SponsorSkipExtras.swift`. The r
 
 - **Documentation**: the project's README links its API page,
   https://github.com/hanydd/BilibiliSponsorBlock/wiki/API (in Chinese). It documents the production
-  base `https://bsbsb.top/api/`, a test base `https://bsbsb.top/test/api/`, and says the API differs
+  base `https://bsb.prts.cc/api/`, a test base `https://bsb.prts.cc/test/api/`, and says the API differs
   little from the original SponsorBlock API (https://wiki.sponsor.ajay.app/w/API_Docs). The
-  extension's `config.json.example` names `https://bsbsb.top` as its default server.
+  extension's `config.json.example` names `https://bsb.prts.cc` as its default server.
 - **Live checks**: four anonymous GET requests with curl, 5 s or more apart, no cookies and no extra
   headers, all answered over HTTPS by Cloudflare (`server: cloudflare`, `x-bsb-service-role: primary`):
 
@@ -39,7 +39,7 @@ Decoder and skip rules: `BiliKit/Sources/BiliKit/SponsorSkipExtras.swift`. The r
 
 ## The request the app sends
 
-`GET https://bsbsb.top/api/skipSegments/<prefix>?categories=["sponsor","selfpromo","intro","outro","interaction"]`
+`GET https://bsb.prts.cc/api/skipSegments/<prefix>?categories=["sponsor","selfpromo","intro","outro","interaction"]`
 
 - `<prefix>`: the first 4 hex characters of SHA-256 of the BV id. The wiki recommends 4 and says the
   official extension asks this way: the server learns only a bucket shared with other videos (seven
