@@ -12,7 +12,10 @@ final class PopularTests: BiliTVTestCase {
     }
 
     func testFocusStartsOnTheFirstVideo() {
-        open()
+        // Do not enterContent(): launching the app itself must move focus off the sidebar.
+        launch(tab: "popular")
+        waitFor("screen.popular")
+        waitForFocus()
         assertFocused(firstHot)
         attachScreenshot("hot")
     }
